@@ -1,68 +1,53 @@
 @import "tailwindcss";
 @plugin "daisyui" { themes: false; }
 
-/* ===== "Spice" theme (light) — main color: image-er orange/golden
-   (header #FFA51F family + deep search-button orange). Theme name "spice"
-   kept unchanged so saved localStorage preferences keep working. ===== */
+/* Bechedaw theme — Bikroy-inspired palette (bikroy.com/vehicles):
+   Primary Green #009877, Deep Green #007168, Yellow #FFCF00, Link Blue #0074BA, Brick Red #D95E46 */
 @plugin "daisyui/theme" {
-  name: "spice"; default: true; color-scheme: light;
-  --color-base-100: oklch(99% 0.012 85);
-  --color-base-200: oklch(96.5% 0.025 82);
-  --color-base-300: oklch(92% 0.04 78);
-  --color-base-content: oklch(26% 0.04 65);
-  --color-primary: oklch(60% 0.205 42);
-  --color-primary-content: oklch(99% 0.01 42);
-  --color-secondary: oklch(74% 0.185 58);
-  --color-secondary-content: oklch(24% 0.05 58);
-  --color-accent: oklch(68% 0.17 72);
-  --color-accent-content: oklch(24% 0.05 72);
-  --color-neutral: oklch(23% 0.035 65);
-  --color-neutral-content: oklch(96% 0.012 85);
-  --color-info: oklch(62% 0.14 235); --color-info-content: white;
-  --color-success: oklch(62% 0.16 150); --color-success-content: white;
-  --color-warning: oklch(78% 0.16 85); --color-warning-content: oklch(25% 0.05 85);
-  --color-error: oklch(56% 0.22 25); --color-error-content: white;
+  name: "bechedaw"; default: true; color-scheme: light;
+  --color-base-100: oklch(99% 0.008 170);
+  --color-base-200: oklch(96.5% 0.015 165);
+  --color-base-300: oklch(91% 0.025 165);
+  --color-base-content: oklch(24% 0.03 170);
+  --color-primary: oklch(59% 0.115 164);
+  --color-primary-content: oklch(99% 0.01 164);
+  --color-secondary: oklch(45% 0.085 175);
+  --color-secondary-content: oklch(99% 0.01 175);
+  --color-accent: oklch(86% 0.165 86);
+  --color-accent-content: oklch(28% 0.06 86);
+  --color-neutral: oklch(22% 0.025 170);
+  --color-neutral-content: oklch(96% 0.01 165);
+  --color-info: oklch(52% 0.13 235); --color-info-content: white;
+  --color-success: oklch(59% 0.115 164); --color-success-content: white;
+  --color-warning: oklch(82% 0.145 86); --color-warning-content: oklch(28% 0.06 86);
+  --color-error: oklch(60% 0.13 25); --color-error-content: white;
   --radius-box: 1rem; --radius-field: 0.6rem; --radius-selector: 0.6rem;
 }
-
-/* ===== "spice-dark" theme (dark) — warm brown-black + bright image orange ===== */
 @plugin "daisyui/theme" {
-  name: "spice-dark"; prefersdark: true; color-scheme: dark;
-  --color-base-100: oklch(20% 0.03 65);
-  --color-base-200: oklch(16.5% 0.03 65);
-  --color-base-300: oklch(26% 0.04 65);
-  --color-base-content: oklch(94% 0.012 80);
-  --color-primary: oklch(71% 0.185 50);
-  --color-primary-content: oklch(18% 0.04 50);
-  --color-secondary: oklch(78% 0.16 68);
-  --color-secondary-content: oklch(20% 0.05 68);
-  --color-accent: oklch(74% 0.15 80);
-  --color-accent-content: oklch(18% 0.04 80);
-  --color-neutral: oklch(13% 0.025 65);
-  --color-neutral-content: oklch(95% 0.012 85);
-  --color-info: oklch(72% 0.13 235); --color-info-content: oklch(15% 0.03 235);
-  --color-success: oklch(72% 0.15 150); --color-success-content: oklch(15% 0.03 150);
-  --color-warning: oklch(82% 0.15 85); --color-warning-content: oklch(20% 0.04 85);
-  --color-error: oklch(68% 0.21 25); --color-error-content: oklch(16% 0.04 25);
+  name: "bechedaw-dark"; prefersdark: true; color-scheme: dark;
+  --color-base-100: oklch(19% 0.02 170);
+  --color-base-200: oklch(16% 0.018 170);
+  --color-base-300: oklch(25% 0.025 170);
+  --color-base-content: oklch(93% 0.012 165);
+  --color-primary: oklch(66% 0.115 164);
+  --color-primary-content: oklch(16% 0.03 164);
+  --color-secondary: oklch(58% 0.08 175);
+  --color-secondary-content: oklch(12% 0.02 175);
+  --color-accent: oklch(86% 0.165 86);
+  --color-accent-content: oklch(22% 0.05 86);
+  --color-neutral: oklch(13% 0.015 170);
+  --color-neutral-content: oklch(95% 0.01 165);
+  --color-info: oklch(68% 0.12 235); --color-info-content: oklch(14% 0.03 235);
+  --color-success: oklch(66% 0.115 164); --color-success-content: oklch(14% 0.03 164);
+  --color-warning: oklch(84% 0.14 86); --color-warning-content: oklch(20% 0.04 86);
+  --color-error: oklch(66% 0.14 25); --color-error-content: oklch(14% 0.03 25);
   --radius-box: 1rem; --radius-field: 0.6rem; --radius-selector: 0.6rem;
 }
-
 html { scroll-behavior: smooth; }
-body {
-  font-family: "Plus Jakarta Sans", ui-sans-system, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
-}
-h1, h2, h3 { font-family: "Plus Jakarta Sans", ui-sans-system, system-ui, sans-serif; letter-spacing: -0.01em; }
-.section-title { @apply text-3xl md:text-4xl font-bold text-center mb-2; }
-.section-sub { @apply text-center opacity-70 mb-10 max-w-xl mx-auto; }
-
-/* Orange/golden gradient helpers (image header → search-button orange).
-   Deepened slightly so the white hero/footer text stays readable. */
-.brand-gradient { background-image: linear-gradient(120deg, oklch(57% 0.215 40), oklch(63% 0.20 50) 55%, oklch(69% 0.185 62)); }
-.brand-text-gradient {
-  background-image: linear-gradient(95deg, oklch(59% 0.215 40), oklch(67% 0.19 58));
-  -webkit-background-clip: text; background-clip: text; color: transparent;
-}
-[data-theme="spice-dark"] .brand-text-gradient {
-  background-image: linear-gradient(95deg, oklch(74% 0.19 50), oklch(80% 0.16 70));
-}
-.glass-card { backdrop-filter: blur(10px); }
+body { font-family: "Plus Jakarta Sans", ui-sans-system, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+h1, h2, h3 { letter-spacing: -0.01em; }
+.brand-gradient { background-image: linear-gradient(120deg, #007168, #009877 60%, #00a98a); }
+.brand-text-gradient { background-image: linear-gradient(95deg, #007168, #009877); -webkit-background-clip: text; background-clip: text; color: transparent; }
+[data-theme="bechedaw-dark"] .brand-text-gradient { background-image: linear-gradient(95deg, #4fd1b2, #009877); }
+.bikroy-yellow { background-color: #FFCF00; color: #1a2b26; }
+.line-clamp-2 { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
