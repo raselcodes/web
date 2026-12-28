@@ -1,44 +1,61 @@
+"use client";
 import Link from "next/link";
+import { useState } from "react";
+import toast from "react-hot-toast";
+import { api } from "@/lib/api";
 
 export default function Footer() {
+  const [email, setEmail] = useState("");
+  const subscribe = async (e) => {
+    e.preventDefault();
+    try { await api("/api/newsletter", { method: "POST", body: { email } }); toast.success("Subscribed to Bechedaw deals!"); setEmail(""); }
+    catch (err) { toast.error(err.message); }
+  };
   return (
-    <footer className="mt-16 text-primary-content brand-gradient">
-      <div className="max-w-6xl mx-auto px-6 py-12 grid gap-8 md:grid-cols-4">
+    <footer className="bg-[#007168] text-white mt-16">
+      <div className="max-w-7xl mx-auto px-4 md:px-8 py-12 grid gap-10 md:grid-cols-4">
         <div>
-          <h3 className="text-2xl font-extrabold text-white">Pizza &amp; Pitha</h3>
-          <p className="mt-2 text-sm opacity-85">
-            Fresh Pizza and traditional Pitha from verified home vendors. Order in minutes, enjoy at home.
-          </p>
+          <div className="flex items-center gap-2 mb-3">
+            <span className="w-9 h-9 rounded-xl bg-[#FFCF00] text-[#007168] flex items-center justify-center text-xl font-black">B</span>
+            <span className="text-xl font-extrabold">Bechedaw.com</span>
+          </div>
+          <p className="text-sm opacity-80">Bangladesh&rsquo;s community buy &amp; sell marketplace. Buy pre-loved treasures, sell what you no longer need — safely.</p>
+          <div className="flex gap-2 mt-4">
+            <a href="https://facebook.com" target="_blank" rel="noreferrer" aria-label="Facebook" className="btn btn-circle btn-sm bg-white/15 border-0 text-white">f</a>
+            <a href="https://instagram.com" target="_blank" rel="noreferrer" aria-label="Instagram" className="btn btn-circle btn-sm bg-white/15 border-0 text-white">◎</a>
+            <a href="https://x.com" target="_blank" rel="noreferrer" aria-label="X" className="btn btn-circle btn-sm bg-white/15 border-0 text-white font-black">𝕏</a>
+            <a href="https://youtube.com" target="_blank" rel="noreferrer" aria-label="YouTube" className="btn btn-circle btn-sm bg-white/15 border-0 text-white">▶</a>
+          </div>
         </div>
-        <div>
-          <h4 className="font-bold mb-3">Explore</h4>
-          <ul className="space-y-1.5 text-sm opacity-90">
-            <li><Link href="/browse">Browse Pizza &amp; Pitha</Link></li>
-            <li><Link href="/browse?category=Pizza">Pizza</Link></li>
-            <li><Link href="/browse?category=Pitha">Pitha</Link></li>
-            <li><Link href="/premium">Vendor Premium</Link></li>
+        <nav>
+          <h6 className="font-bold mb-3">Quick Links</h6>
+          <ul className="space-y-2 text-sm opacity-90">
+            <li><Link href="/browse" className="hover:underline">Browse Listings</Link></li>
+            <li><Link href="/categories" className="hover:underline">Categories</Link></li>
+            <li><Link href="/become-a-seller" className="hover:underline">Become a Seller</Link></li>
+            <li><Link href="/dashboard/user/wishlist" className="hover:underline">My Wishlist</Link></li>
           </ul>
-        </div>
-        <div>
-          <h4 className="font-bold mb-3">Your account</h4>
-          <ul className="space-y-1.5 text-sm opacity-90">
-            <li><Link href="/dashboard">Dashboard</Link></li>
-            <li><Link href="/dashboard/my-orders">My Orders</Link></li>
-            <li><Link href="/dashboard/profile">Profile Settings</Link></li>
-            <li><Link href="/register">Become a Vendor</Link></li>
+        </nav>
+        <nav>
+          <h6 className="font-bold mb-3">Company</h6>
+          <ul className="space-y-2 text-sm opacity-90">
+            <li><Link href="/about" className="hover:underline">About Us</Link></li>
+            <li><Link href="/contact" className="hover:underline">Contact</Link></li>
+            <li><Link href="/about#terms" className="hover:underline">Terms &amp; Conditions</Link></li>
+            <li><Link href="/about#privacy" className="hover:underline">Privacy Policy</Link></li>
           </ul>
-        </div>
+          <p className="text-sm mt-4 opacity-90">📍 Dhaka, Bangladesh<br/>✉️ hello@bechedaw.com<br/>☎️ +880 1XXX-XXXXXX</p>
+        </nav>
         <div>
-          <h4 className="font-bold mb-3">Contact</h4>
-          <p className="text-sm opacity-90">
-            Dhaka, Bangladesh
-            <br />hello@pizza-pitha.example
-            <br />+880 1700-000000
-          </p>
-          <p className="text-xs opacity-75 mt-3">Food orders use Demo Payment — no real online payment is taken at checkout.</p>
+          <h6 className="font-bold mb-3">Stay in the loop</h6>
+          <p className="text-sm opacity-80 mb-3">Fresh deals and new listings every week. No spam.</p>
+          <form onSubmit={subscribe} className="flex">
+            <input type="email" required value={email} onChange={e=>setEmail(e.target.value)} placeholder="Your email" className="input input-sm w-full rounded-r-none bg-white text-neutral" />
+            <button className="btn btn-sm bikroy-yellow rounded-l-none border-0 font-bold">Subscribe</button>
+          </form>
         </div>
       </div>
-      <p className="text-center text-xs opacity-75 pb-6">© {new Date().getFullYear()} Pizza &amp; Pitha Marketplace. All rights reserved.</p>
+      <div className="border-t border-white/20 py-4 text-center text-sm opacity-80">© {new Date().getFullYear()} Bechedaw.com — Community Buy &amp; Sell Marketplace. All rights reserved.</div>
     </footer>
   );
 }
