@@ -1,119 +1,77 @@
 "use client";
 import Link from "next/link";
-import { usePathname, useRouter } from "next/navigation";
-import toast from "react-hot-toast";
+import { usePathname } from "next/navigation";
+import { useEffect, useState } from "react";
 import { authClient } from "@/lib/auth-client";
-import { isPremium, normalizeRole } from "@/lib/api";
-import ThemeToggle from "@/components/ThemeToggle";
+import { api, normalizeRole } from "@/lib/api";
 
-// One reusable admin-panel shell for all three roles; navigation is role-driven.
 export default function DashboardShell({ children }) {
-  const { data, isPending } = authClient.useSession();
-  const pathname = usePathname();
-  const router = useRouter();
+  const { data } = authClient.useSession();
   const user = data?.user;
   const role = normalizeRole(user?.role);
-  const premium = isPremium(user);
+  const pathname = usePathname() || "";
+  const [unread, setUnread] = useState(0);
+
+  useEffect(() => {
+    if (!user) return;
+    api("/api/notifications/mine", { auth: true }).then(r => setUnread((r || []).filter(n => !n.isRead).length)).catch(() => {});
+  }, [user, pathname]);
+
+  const section = pathname.includes("/dashboard/admin") ? "admin" : pathname.includes("/dashboard/seller") ? "seller" : "user";
+  const activeRole = role === "admin" ? "admin" : section === "seller" && role === "seller" ? "seller" : "user";
 
   const navByRole = {
     user: [
-      ["/dashboard", "Overview", "▦"],
-      ["/dashboard/my-orders", "My Orders", "🧾"],
-      ["/dashboard/profile", "Profile Settings", "⚙️"],
+      ["Overview", "/dashboard/user"], ["My Orders", "/dashboard/user/orders"], ["Wishlist", "/dashboard/user/wishlist"],
+      ["My Reviews", "/dashboard/user/reviews"], ["Become a Seller", "/become-a-seller"], ["Profile Settings", "/dashboard/user/profile"],
     ],
-    vendor: [
-      ["/dashboard", "Overview", "▦"],
-      ["/dashboard/my-products", "My Products", "🍕"],
-      ["/dashboard/add-product", "Add Product", "➕"],
-      ["/dashboard/incoming-orders", "Incoming Orders", "📥"],
-      ["/dashboard/premium", premium ? "Premium (Active)" : "Premium Status", "👑"],
-      ["/dashboard/profile", "Profile Settings", "⚙️"],
+    seller: [
+      ["Seller Overview", "/dashboard/seller"], ["My Listings", "/dashboard/seller/listings"], ["Create Listing", "/dashboard/seller/listings/create"],
+      ["My Sales", "/dashboard/seller/sales"], ["My Purchases", "/dashboard/seller/purchases"], ["Profile Settings", "/dashboard/seller/profile"],
     ],
-    admin: [
-      ["/dashboard", "Overview", "▦"],
-      ["/dashboard/admin-users", "All Users", "👥"],
-      ["/dashboard/admin-vendors", "All Vendors", "👨‍🍳"],
-      ["/dashboard/admin-customers", "All Customers", "🛒"],
-      ["/dashboard/admin-approvals", "Product Approvals", "✅"],
-      ["/dashboard/admin-products", "All Products", "🍴"],
-      ["/dashboard/admin-orders", "All Orders", "🧾"],
-      ["/dashboard/payments", "Payment Records", "💳"],
-      ["/dashboard/settings", "Settings", "🛠️"],
-    ],
+    admin: [["Admin Overview", "/dashboard/admin"], ["Manage Everything", "/dashboard/admin"]],
   };
-  const nav = navByRole[role] || navByRole.user;
-
-  const logout = async () => {
-    await authClient.signOut();
-    toast.success("Logged out");
-    router.push("/");
-  };
-
-  if (isPending) return <div className="max-w-6xl mx-auto p-8"><div className="skeleton h-[32rem] w-full" /></div>;
-  if (!user) return null; // layout redirect handles logged-out users
-
-  const sidebar = (
-    <div className="flex flex-col h-full">
-      <div className="p-4 border-b border-base-content/10">
-        <div className="flex items-center gap-3">
-          <div className="avatar">
-            <div className="w-12 rounded-full ring ring-primary">
-              <img src={user.image || `https://api.dicebear.com/9.x/initials/svg?seed=${encodeURIComponent(user.name || "user")}`} alt={user.name} />
-            </div>
-          </div>
-          <div className="min-w-0">
-            <p className="font-bold truncate">{user.name}</p>
-            <p className="text-xs opacity-70 truncate">{user.email}</p>
-          </div>
-        </div>
-        <div className="flex gap-2 mt-3 flex-wrap">
-          <span className="badge badge-primary capitalize">{role}</span>
-          {role === "vendor" && (
-            <span className={`badge ${premium ? "badge-success" : "badge-warning"}`}>{premium ? "Premium ✓" : "Not Premium"}</span>
-          )}
-        </div>
-      </div>
-      <ul className="menu p-3 gap-1 flex-1">
-        {nav.map(([href, label, icon]) => {
-          const active = href === "/dashboard" ? pathname === "/dashboard" : pathname.startsWith(href);
-          return (
-            <li key={href}>
-              <Link href={href} className={active ? "bg-primary text-primary-content font-semibold" : ""}>
-                <span>{icon}</span> {label}
-              </Link>
-            </li>
-          );
-        })}
-      </ul>
-      <div className="p-3 border-t border-base-content/10">
-        <Link href="/" className="btn btn-ghost btn-sm w-full justify-start">🏠 Back to store</Link>
-        <button onClick={logout} className="btn btn-error btn-outline btn-sm w-full justify-start mt-1">⏻ Logout</button>
-      </div>
-    </div>
-  );
+  const nav = navByRole[role === "admin" ? "admin" : activeRole] || navByRole.user;
 
   return (
-    <div className="drawer lg:drawer-open">
-      <input id="dash-drawer" type="checkbox" className="drawer-toggle" />
-      <div className="drawer-content flex flex-col min-h-[calc(100vh-4rem)]">
-        <header className="navbar bg-base-100 border-b border-primary/10 px-4 sticky top-16 z-30">
-          <div className="flex-none lg:hidden">
-            <label htmlFor="dash-drawer" className="btn btn-ghost btn-square drawer-button" aria-label="Open menu">☰</label>
+    <div className="max-w-7xl mx-auto px-4 md:px-8 py-6 flex flex-col lg:flex-row gap-6">
+      <aside className="lg:w-64 shrink-0">
+        <div className="card bg-base-100 shadow p-4 lg:sticky lg:top-40">
+          <div className="flex items-center gap-3 pb-3 border-b border-base-300">
+            <img src={user?.image || `https://api.dicebear.com/9.x/initials/svg?seed=${encodeURIComponent(user?.name||"u")}`} alt="" className="w-12 h-12 rounded-full object-cover" />
+            <div className="min-w-0"><p className="font-bold truncate">{user?.name}</p><p className="text-xs opacity-70 truncate">{user?.email}</p><span className="badge badge-primary badge-xs capitalize">{role}{role==="seller"&&user?.sellerStatus?` · ${user.sellerStatus}`:""}</span></div>
           </div>
-          <div className="flex-1">
-            <h1 className="font-extrabold capitalize">
-              {role === "admin" ? "Admin Dashboard" : role === "vendor" ? "Vendor Dashboard" : "My Dashboard"}
-            </h1>
-          </div>
-          <ThemeToggle />
-          <span className="badge badge-outline capitalize hidden sm:inline-flex">{role}</span>
-        </header>
-        <main className="p-4 md:p-6 flex-1">{children}</main>
-      </div>
-      <div className="drawer-side z-40">
-        <label htmlFor="dash-drawer" aria-label="Close menu" className="drawer-overlay" />
-        <aside className="w-72 min-h-full bg-base-100 border-r border-primary/10">{sidebar}</aside>
-      </div>
+          {unread > 0 && <p className="text-xs mt-2"><span className="badge badge-error badge-sm">{unread} unread notification{unread>1?"s":""}</span></p>}
+          <ul className="menu mt-2 p-0">
+            {nav.map(([label, href]) => (
+              <li key={label+href}><Link href={href} className={pathname === href ? "active font-bold" : ""}>{label}</Link></li>
+            ))}
+            {role === "seller" && <li><Link href="/dashboard/user/orders" className={pathname.startsWith("/dashboard/user")?"active":""}>Buyer Orders</Link></li>}
+            <li><Link href="/browse">← Back to Marketplace</Link></li>
+          </ul>
+          <NotificationsBox />
+        </div>
+      </aside>
+      <section className="flex-1 min-w-0">{children}</section>
+    </div>
+  );
+}
+
+function NotificationsBox() {
+  const [items, setItems] = useState([]);
+  const [show, setShow] = useState(false);
+  useEffect(() => { api("/api/notifications/mine", { auth: true }).then(r => setItems(r || [])).catch(() => {}); }, []);
+  const markAll = async () => { try { await api("/api/notifications/read-all", { method: "POST", auth: true }); setItems(xs => xs.map(x => ({...x, isRead: true}))); } catch {} };
+  return (
+    <div className="mt-3 border-t border-base-300 pt-3">
+      <button onClick={() => setShow(!show)} className="btn btn-ghost btn-sm w-full justify-between">🔔 Notifications {items.some(n=>!n.isRead) && <span className="badge badge-error badge-xs">{items.filter(n=>!n.isRead).length}</span>}</button>
+      {show && (
+        <div className="space-y-2 mt-2 max-h-64 overflow-y-auto">
+          {items.length === 0 && <p className="text-xs opacity-60">No notifications yet.</p>}
+          {items.slice(0,10).map(n => <div key={n._id} className={`text-xs p-2 rounded ${n.isRead?"bg-base-200":"bg-primary/10 font-medium"}`}><b>{n.title}</b><br/>{n.message}</div>)}
+          {items.length>0 && <button onClick={markAll} className="btn btn-xs btn-outline w-full">Mark all read</button>}
+        </div>
+      )}
     </div>
   );
 }

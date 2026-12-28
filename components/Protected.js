@@ -4,8 +4,6 @@ import { useRouter, usePathname } from "next/navigation";
 import { authClient } from "@/lib/auth-client";
 import { normalizeRole } from "@/lib/api";
 
-// Waits for the session before deciding, so a reload never bounces a logged-in user to /login.
-// Optional `roles` prop restricts access client-side (the Express backend always re-checks).
 export default function Protected({ children, roles }) {
   const { data, isPending } = authClient.useSession();
   const router = useRouter();
@@ -15,7 +13,7 @@ export default function Protected({ children, roles }) {
 
   useEffect(() => {
     if (!isPending && !data) router.replace(`/login?next=${encodeURIComponent(path || "/dashboard")}`);
-    if (!isPending && denied) router.replace("/dashboard");
+    if (!isPending && denied) router.replace("/unauthorized");
   }, [isPending, data, denied, router, path]);
 
   if (isPending || !data || denied) {
